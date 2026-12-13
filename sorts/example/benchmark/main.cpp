@@ -86,7 +86,7 @@ JCALGO_DEFINE_MERGE_SORT(int, JCALGO_LESS_THAN)
 JCALGO_DEFINE_QUICK_SORT(int, JCALGO_LESS_THAN)
 JCALGO_DEFINE_HEAP_SORT(int, JCALGO_LESS_THAN)
 
-int main(int argc, char* argv[])
+int main(int, char**)
 {
     constexpr size_t n = 10000;
     constexpr bool printNums = false;

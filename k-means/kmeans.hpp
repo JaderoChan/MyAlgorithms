@@ -10,8 +10,6 @@
 #define JCALGO_KMEANS_HPP
 
 #include <stddef.h>
-#include <cmath>
-#include <stdexcept>
 #include <vector>
 
 namespace jcalgo
@@ -23,21 +21,7 @@ namespace kmeans
 /** @brief 一个多维向量，向量维度数为 std::vector<T>::size() */
 using DoubleVector     = std::vector<double>;
 /** @brief 一组多维向量 */
-using DoubleVectorList = std::vector<std::vector<double>>;
-
-/** @brief 计算向量距离 */
-template <typename T>
-double vectorDistance(const std::vector<T>& lhs, const std::vector<T>& rhs)
-{
-    if (lhs.size() != rhs.size())
-        throw std::runtime_error("Cannot operate on two vectors of different dimension sizes");
-
-    double sum = 0.0;
-    const size_t dim = lhs.size();
-    for (size_t i = 0; i < dim; ++i)
-        sum += (lhs[i] - rhs[i]) * (lhs[i] - rhs[i]);
-    return sqrt(sum);
-}
+using DoubleVectorList = std::vector<DoubleVector>;
 
 DoubleVector  operator+(const DoubleVector& lhs, const DoubleVector& rhs);
 DoubleVector  operator+(const DoubleVector& lhs, double rhs);
@@ -68,15 +52,15 @@ enum KMeansFlag
 
 /**
  * @brief K-Means 聚类回调函数
- * @param currentEpoch 当前迭代轮数
- * @param totalEpoch   总迭代轮数
- * @param centerDelta  全局中心偏移量
- * @param result       本轮聚类结果
- * @param stop         是否停止聚类
- * @param userdata     用户自定义指针
+ * @param currentEpoch      当前迭代轮数
+ * @param totalEpoch        总迭代轮数
+ * @param globalCenterDelta 全局中心偏移量
+ * @param result            本轮聚类结果
+ * @param stop              是否停止聚类
+ * @param userdata          用户数据自定义指针
  */
 using KMeansCallback = void (*)(
-    size_t currentWpoch, size_t totalEpoch, double globalCenterDelta,
+    size_t currentEpoch, size_t totalEpoch, double globalCenterDelta,
     const KMeansResult& result, bool& stop, void* userdata);
 
 /**

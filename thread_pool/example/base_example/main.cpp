@@ -19,7 +19,7 @@ static void randomDo()
     std::cout << i++ << ": I am sleep for " << n << "ms" << std::endl;
 }
 
-int main(int argc, char* argv[])
+int main(int, char**)
 {
     constexpr std::size_t TASK_NUM = 100;
 

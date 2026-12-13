@@ -1,12 +1,27 @@
 #include "kmeans.hpp"
 
+#include <math.h>
 #include <random>
+#include <stdexcept>
 
 namespace jcalgo
 {
 
 namespace kmeans
 {
+
+/** @brief 计算向量距离 */
+double calcVectorDistance(const DoubleVector& lhs, const DoubleVector& rhs)
+{
+    if (lhs.size() != rhs.size())
+        throw std::runtime_error("Cannot operate on two vectors of different dimension sizes");
+
+    double sum = 0.0;
+    const size_t dim = lhs.size();
+    for (size_t i = 0; i < dim; ++i)
+        sum += (lhs[i] - rhs[i]) * (lhs[i] - rhs[i]);
+    return sqrt(sum);
+}
 
 DoubleVector operator+(const DoubleVector& lhs, const DoubleVector& rhs)
 {
@@ -143,7 +158,7 @@ KMeansResult kmeans(
             size_t nearestIdx  = 0;
             for (size_t j = 0; j < k; ++j)
             {
-                const double dist = vectorDistance(datas[i], centers[j]);
+                const double dist = calcVectorDistance(datas[i], centers[j]);
                 if (dist < nearestDist)
                 {
                     nearestDist = dist;
@@ -172,19 +187,18 @@ KMeansResult kmeans(
                 centers[i] = datas[pickAny(rng)];
                 continue;
             }
-            centers[i] /= (double) clusterSize[i];
+            centers[i] /= (double)clusterSize[i];
         }
 
         // 计算全局中心的偏移量
         DoubleVector globalCenter(dim, 0.0);
         for (size_t i = 0; i < k; ++i)
             globalCenter += centers[i];
-        globalCenter /= (double) k;
+        globalCenter /= (double)k;
 
-        const double delta =
-            lastGlobalCenter.empty() ?
-            NAN :
-            vectorDistance(globalCenter, lastGlobalCenter);
+        const double delta = lastGlobalCenter.empty()
+            ? NAN
+            : calcVectorDistance(globalCenter, lastGlobalCenter);
         lastGlobalCenter = globalCenter;
 
         // 回调函数
@@ -230,7 +244,7 @@ KMeansResult kmeans(
                 double totalWeight = 0.0;
                 for (size_t i = 0; i < datas.size(); ++i)
                 {
-                    const double dist   = vectorDistance(datas[i], originCenters.back());
+                    const double dist   = calcVectorDistance(datas[i], originCenters.back());
                     const double distSq = dist * dist;
                     if (distSq < minDistSq[i])
                         minDistSq[i] = distSq;
@@ -316,15 +330,15 @@ double calinskiHarabaszScore(const ClusterList& clusters)
     {
         for (const auto& cluster : clusters)
             globalCenter += cluster.center;
-        globalCenter /= (double) k;
+        globalCenter /= (double)k;
     }
 
     // 计算类间离散度 SS_B
     double ssB = 0.0;
     for (const auto& cluster : clusters)
     {
-        const double dist = vectorDistance(cluster.center, globalCenter);
-        ssB += (double) cluster.datas.size() * dist * dist;
+        const double dist = calcVectorDistance(cluster.center, globalCenter);
+        ssB += (double)cluster.datas.size() * dist * dist;
     }
 
     // 计算类内离散度 SS_W
@@ -333,7 +347,7 @@ double calinskiHarabaszScore(const ClusterList& clusters)
     {
         for (const auto& data : cluster.datas)
         {
-            const double dist = vectorDistance(data, cluster.center);
+            const double dist = calcVectorDistance(data, cluster.center);
             ssW += dist * dist;
         }
     }
@@ -342,7 +356,7 @@ double calinskiHarabaszScore(const ClusterList& clusters)
     if (ssW == 0.0)
         return +INFINITY;
 
-    return (ssB / ssW) * ((double) (n - k) / (double) (k - 1));
+    return (ssB / ssW) * ((double)(n - k) / (double)(k - 1));
 }
 
 } // namespace kmeans
