@@ -14,6 +14,10 @@
  * - 归并排序
  * - 快速排序
  * - 堆排序
+ *
+ * **注意**：
+ *
+ * `COMP` 提供的比较必须是严格的。
  */
 
 #ifndef JCALGO_SORTS_H
@@ -174,8 +178,8 @@ void jcalgo_quick_sort_##T(T *arr, size_t n)                                    
                                                                                 \
     while (i <= j)                                                              \
     {                                                                           \
-        while (i < n && COMP(arr[i], pivot))  ++i;                              \
-        while (j > 0 && COMP(pivot,  arr[j])) --j;                              \
+        while (COMP(arr[i], pivot )) ++i;                                       \
+        while (COMP(pivot,  arr[j])) --j;                                       \
         if (i <= j)                                                             \
         {                                                                       \
             _JCALGO_SWAP(T, arr[i], arr[j]);                                    \
